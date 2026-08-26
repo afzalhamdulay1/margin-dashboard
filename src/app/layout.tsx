@@ -3,6 +3,7 @@ import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { DataProvider } from "../context/DataContext";
 import Navigation from "../components/layout/Navigation";
+import AppShell from "../components/layout/AppShell";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -27,7 +28,9 @@ export default function RootLayout({
           {/* Page Content Container */}
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 relative z-10">
             <main className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-              {children}
+              <AppShell>
+                {children}
+              </AppShell>
             </main>
           </div>
           

@@ -50,29 +50,31 @@ export default function Navigation() {
         </Link>
 
         {/* Navigation Items (Single horizontal bar) */}
-        <nav className="w-full md:w-auto overflow-x-auto">
-          <ul className="flex items-center gap-1 md:gap-1.5 min-w-max">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              return (
-                <li key={item.name}>
-                  <Link 
-                    href={item.href}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      isActive 
-                        ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 font-semibold" 
-                        : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.name}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        {isDataLoaded && (
+          <nav className="w-full md:w-auto overflow-x-auto">
+            <ul className="flex items-center gap-1 md:gap-1.5 min-w-max">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <li key={item.name}>
+                    <Link 
+                      href={item.href}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                        isActive 
+                          ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 font-semibold" 
+                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{item.name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
       </div>
     </header>
   );

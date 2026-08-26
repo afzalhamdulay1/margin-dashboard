@@ -71,3 +71,12 @@ When monthly overhead is set to **AED 0** in `/settings`:
 - **State & Local DB**: [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) via `idb-keyval`
 - **Spreadsheet Parser**: [XLSX (SheetJS)](https://sheetjs.com/)
 - **Icons**: [Lucide React](https://lucide.dev/)
+
+---
+
+## 📝 Submission Notes & Reflections
+
+Please check **[NOTES.md](file:///c:/Users/User/Documents/afzal/test/tentwenty/margin-dashboard/NOTES.md)** for:
+* **What I’d build next** (automated integrations, AI executive briefs, RBAC)
+* **What I cut and why** (architectural trade-offs and decisions)
+* **What I’m not completely happy with** (honest critique & optimizations)

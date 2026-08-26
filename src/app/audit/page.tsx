@@ -279,26 +279,32 @@ export default function AuditPage() {
         </div>
       )}
 
-      {/* Main Audit Data Table */}
-      <div className="border border-white/10 rounded-xl bg-slate-900/50 backdrop-blur-sm overflow-hidden">
-        <div className="p-4 border-b border-white/10 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">Rate Audit Breakdown by Employee</h2>
-          <span className="text-xs text-slate-400">{auditRows.length} employee-month records</span>
+      {/* Main Audit Data Table with Fixed Height & Sticky Header */}
+      <div className="border border-white/10 rounded-xl bg-slate-900/50 backdrop-blur-sm overflow-hidden shadow-lg">
+        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-slate-950/40">
+          <div>
+            <h2 className="text-base font-semibold text-white">Rate Audit Breakdown by Employee</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Scroll through monthly loaded rate allocations</p>
+          </div>
+          <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono font-medium">
+            {auditRows.length} records
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300">
-            <thead className="bg-slate-950/80 text-xs uppercase text-slate-400 border-b border-white/10">
+        {/* Scrollable Container with Fixed Max Height */}
+        <div className="overflow-x-auto max-h-[520px] overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+          <table className="w-full text-left text-sm text-slate-300 relative">
+            <thead className="bg-slate-950 text-xs uppercase text-slate-400 border-b border-white/10 sticky top-0 z-20 shadow-md">
               <tr>
-                <th className="px-4 py-3">Month</th>
-                <th className="px-4 py-3">Employee</th>
-                <th className="px-4 py-3 text-right">Salary (AED)</th>
-                <th className="px-4 py-3 text-right">Total Hrs</th>
-                <th className="px-4 py-3 text-right">Billable</th>
-                <th className="px-4 py-3 text-right">Utilization</th>
-                <th className="px-4 py-3 text-right">Direct Rate</th>
-                <th className="px-4 py-3 text-right">Indirect Rate</th>
-                <th className="px-4 py-3 text-right text-indigo-400">Loaded Rate</th>
+                <th className="px-4 py-3.5 bg-slate-950">Month</th>
+                <th className="px-4 py-3.5 bg-slate-950">Employee</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Salary (AED)</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Total Hrs</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Billable</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Utilization</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Direct Rate</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">Indirect Rate</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right text-indigo-400 font-bold">Loaded Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">

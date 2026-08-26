@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { parseProjectPrices, parseSalaries, parseTimesheet } from "../../ingestion/excelParser";
 import { useData } from "../../context/DataContext";
-import { UploadCloud, CheckCircle } from "lucide-react";
+import { UploadCloud, CheckCircle, Sparkles, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function DataUploader() {
@@ -15,10 +15,53 @@ export default function DataUploader() {
   const [timesheetFile, setTimesheetFile] = useState<File | null>(null);
   
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [error, setError] = useState("");
 
   const isAnyFileSelected = !!projectsFile || !!salariesFile || !!timesheetFile;
-  const isUploadDisabled = isProcessing || (!isDataLoaded ? (!projectsFile || !salariesFile || !timesheetFile) : !isAnyFileSelected);
+  const isUploadDisabled = isProcessing || isLoadingSample || (!isDataLoaded ? (!projectsFile || !salariesFile || !timesheetFile) : !isAnyFileSelected);
+
+  const handleLoadSampleData = async () => {
+    setIsLoadingSample(true);
+    setError("");
+
+    try {
+      // Fetch sample files from public directory
+      const [projRes, salRes, timeRes] = await Promise.all([
+        fetch("/project-prices-2025.xlsx"),
+        fetch("/salaries-2025.xlsx"),
+        fetch("/timesheet-2025.xlsx")
+      ]);
+
+      if (!projRes.ok || !salRes.ok || !timeRes.ok) {
+        throw new Error("Could not fetch sample files.");
+      }
+
+      const [projBlob, salBlob, timeBlob] = await Promise.all([
+        projRes.blob(),
+        salRes.blob(),
+        timeRes.blob()
+      ]);
+
+      const projFile = new File([projBlob], "project-prices-2025.xlsx");
+      const salFile = new File([salBlob], "salaries-2025.xlsx");
+      const timeFile = new File([timeBlob], "timesheet-2025.xlsx");
+
+      const [projectsData, salariesData, timesheetData] = await Promise.all([
+        parseProjectPrices(projFile),
+        parseSalaries(salFile),
+        parseTimesheet(timeFile)
+      ]);
+
+      await appendData(projectsData, salariesData, timesheetData);
+      router.push("/");
+    } catch (err: any) {
+      console.error(err);
+      setError("Failed to load sample dataset automatically.");
+    } finally {
+      setIsLoadingSample(false);
+    }
+  };
 
   const handleProcess = async () => {
     if (!isDataLoaded && (!projectsFile || !salariesFile || !timesheetFile)) {
@@ -117,17 +160,31 @@ export default function DataUploader() {
         <FileRow label="Timesheet (.xlsx)" file={timesheetFile} setFile={setTimesheetFile} />
       </div>
 
-      <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-6">
-        <div className="text-sm text-slate-400">
-          {error && <span className="text-rose-400">{error}</span>}
-        </div>
+      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between border-t border-white/5 pt-6 gap-4">
         <button
-          onClick={handleProcess}
-          disabled={isUploadDisabled}
-          className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-medium py-2.5 px-6 rounded-lg transition-colors shadow-lg shadow-indigo-500/20"
+          type="button"
+          onClick={handleLoadSampleData}
+          disabled={isLoadingSample || isProcessing}
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
         >
-          {isProcessing ? "Processing..." : (isDataLoaded ? "Update Data" : "Process & Calculate")}
+          {isLoadingSample ? (
+            <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+          ) : (
+            <Sparkles className="w-4 h-4 text-indigo-400" />
+          )}
+          {isLoadingSample ? "Loading 2025 Dataset..." : "Load Sample 2025 Data (1-Click)"}
         </button>
+
+        <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+          {error && <span className="text-rose-400 text-xs">{error}</span>}
+          <button
+            onClick={handleProcess}
+            disabled={isUploadDisabled}
+            className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-medium py-2.5 px-6 rounded-lg transition-colors shadow-lg shadow-indigo-500/20 text-sm whitespace-nowrap"
+          >
+            {isProcessing ? "Processing..." : (isDataLoaded ? "Update Data" : "Process & Calculate")}
+          </button>
+        </div>
       </div>
     </div>
   );

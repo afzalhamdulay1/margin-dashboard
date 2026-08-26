@@ -19,20 +19,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} dark`}>
-      <body className="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200 antialiased font-sans bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+      <body className="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200 antialiased font-sans bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 flex flex-col">
         <DataProvider>
-          <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-12 relative z-10">
-            <header className="mb-10 flex flex-col gap-8">
-              <div className="w-full pb-4 border-b border-white/5">
-                <Navigation />
-              </div>
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold uppercase tracking-widest mb-4">
-                  Internal Tooling
-                </div>
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white font-display">Agency Margin Dashboard</h1>
-              </div>
-            </header>
+          {/* Full-width sticky navigation bar */}
+          <Navigation />
+
+          {/* Page Content Container */}
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 relative z-10">
             <main className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
               {children}
             </main>

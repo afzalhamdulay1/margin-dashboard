@@ -5,6 +5,7 @@ import { Project, Salary, TimesheetEntry } from "../types/models";
 import { EngineSettings, CalculationResult } from "../types/engine";
 import { calculateFinancials } from "../engine/costEngine";
 import { get, set } from "idb-keyval";
+import DataUploader from "../components/upload/DataUploader";
 
 interface DataContextType {
   projects: Project[];
@@ -63,32 +64,42 @@ export function DataProvider({ children }: { children: ReactNode }) {
   };
 
   // 2. Safe Append Logic (Persists and updates state)
-  const appendData = async (newProjects: Project[], newSalaries: Salary[], newTimesheets: TimesheetEntry[]) => {
-    
-    // Upsert Projects (by refCode)
-    const projectMap = new Map(projects.map(p => [p.refCode, p]));
-    newProjects.forEach(p => projectMap.set(p.refCode, p));
-    const finalProjects = Array.from(projectMap.values());
+  const appendData = async (
+    newProjects: Project[], 
+    newSalaries: Salary[], 
+    newTimesheets: TimesheetEntry[]
+  ) => {
+    let updatedProjects = [...projects];
+    let updatedSalaries = [...salaries];
+    let updatedTimesheets = [...timesheets];
 
-    // Upsert Salaries (by employeeNo)
-    const salaryMap = new Map(salaries.map(s => [s.employeeNo, s]));
-    newSalaries.forEach(s => salaryMap.set(s.employeeNo, s));
-    const finalSalaries = Array.from(salaryMap.values());
+    if (newProjects.length > 0) {
+      const existingMap = new Map(projects.map(p => [p.refCode, p]));
+      for (const p of newProjects) existingMap.set(p.refCode, p);
+      updatedProjects = Array.from(existingMap.values());
+    }
 
-    // Safe Timesheet Merge: Overwrite ONLY the months included in the new upload
-    const incomingMonths = new Set(newTimesheets.map(t => t.month));
-    const preservedTimesheets = timesheets.filter(t => !incomingMonths.has(t.month));
-    const finalTimesheets = [...preservedTimesheets, ...newTimesheets];
+    if (newSalaries.length > 0) {
+      const existingMap = new Map(salaries.map(s => [s.employeeNo, s]));
+      for (const s of newSalaries) existingMap.set(s.employeeNo, s);
+      updatedSalaries = Array.from(existingMap.values());
+    }
 
-    // Update State
-    setProjects(finalProjects);
-    setSalaries(finalSalaries);
-    setTimesheets(finalTimesheets);
+    if (newTimesheets.length > 0) {
+      const monthsBeingUploaded = new Set(newTimesheets.map(t => t.month));
+      const retainedTimesheets = timesheets.filter(t => !monthsBeingUploaded.has(t.month));
+      updatedTimesheets = [...retainedTimesheets, ...newTimesheets];
+    }
 
-    // Persist to DB
-    await set("margin-projects", finalProjects);
-    await set("margin-salaries", finalSalaries);
-    await set("margin-timesheets", finalTimesheets);
+    setProjects(updatedProjects);
+    setSalaries(updatedSalaries);
+    setTimesheets(updatedTimesheets);
+
+    await Promise.all([
+      set("margin-projects", updatedProjects),
+      set("margin-salaries", updatedSalaries),
+      set("margin-timesheets", updatedTimesheets)
+    ]);
   };
 
   const clearData = async () => {
@@ -120,7 +131,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
       isDataLoaded,
       isLoading
     }}>
-      {children}
+      {isLoading ? (
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <div className="text-slate-400 animate-pulse font-medium">Loading Dashboard Data...</div>
+        </div>
+      ) : !isDataLoaded ? (
+        <div className="py-4">
+          <DataUploader />
+        </div>
+      ) : (
+        children
+      )}
     </DataContext.Provider>
   );
 }

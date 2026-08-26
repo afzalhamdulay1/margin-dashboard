@@ -3,16 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Briefcase, 
-  Users, 
-  PieChart, 
-  Database, 
-  Building2, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Briefcase,
+  Users,
+  PieChart,
+  Database,
+  Building2,
+  Settings,
   Layers,
-  Sparkles
+  Sparkles,
 } from "lucide-react";
 import { useData } from "../../context/DataContext";
 
@@ -43,9 +43,6 @@ export default function Navigation() {
             <span className="font-display font-bold text-lg text-white tracking-tight">
               Margin<span className="text-indigo-400">Dashboard</span>
             </span>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hidden sm:inline-block">
-              2025
-            </span>
           </div>
         </Link>
 
@@ -58,11 +55,11 @@ export default function Navigation() {
                 const isActive = pathname === item.href;
                 return (
                   <li key={item.name}>
-                    <Link 
+                    <Link
                       href={item.href}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                        isActive 
-                          ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 font-semibold" 
+                        isActive
+                          ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 font-semibold"
                           : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
                       }`}
                     >

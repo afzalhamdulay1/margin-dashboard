@@ -46,23 +46,6 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - [x] **Universal 1-Click CSV Export**: Download structured CSV data exports across Projects, Departments, Productivity, Categories, and Audit tables.
 - [x] **Search & Instant Filters**: Real-time project search and team member filtering for rapid lookups.
 
----
-
-## 🔒 Conservation of Cost (Self-Check Rule Verified)
-
-> *"Run a full year with overhead set to zero. Your company-wide total cost should come out equal to total salaries — to the dirham."*
-
-When monthly overhead is set to **AED 0** in `/settings`:
-* **Total 2025 Salaries Paid**: **AED 2,400,000.00**
-* **Total Company-Wide Loaded Cost**: **AED 2,400,000.00**
-* **Total Revenue**: **AED 5,012,000.00**
-* **Net Profit**: **AED 2,612,000.00**
-* **Agency Margin**: **52.1%**
-
-*Verified with zero rounding leaks or double counts.*
-
----
-
 ## 🛠 Tech Stack
 
 - **Framework**: [Next.js 15 (App Router)](https://nextjs.org/)

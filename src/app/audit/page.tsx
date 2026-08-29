@@ -10,7 +10,9 @@ import {
   Coins, 
   TrendingUp, 
   HelpCircle,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Info,
+  X
 } from "lucide-react";
 import { exportToCSV } from "../../utils/csvExport";
 
@@ -18,6 +20,12 @@ export default function AuditPage() {
   const { calculatedData, isDataLoaded, settings } = useData();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   const [showFormulaDetails, setShowFormulaDetails] = useState<boolean>(true);
+  const [activeInfo, setActiveInfo] = useState<{
+    title: string;
+    description: string;
+    formula?: string;
+    example?: string;
+  } | null>(null);
 
   // Available months
   const availableMonths = useMemo(() => {
@@ -257,7 +265,20 @@ export default function AuditPage() {
 
           <div className="p-4 rounded-xl border border-white/10 bg-slate-900/50 backdrop-blur-sm">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400">Indirect Hourly Rate</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-medium text-slate-400">Indirect Hourly Rate</span>
+                <button
+                  onClick={() => setActiveInfo({
+                    title: "Indirect Hourly Rate (Overhead Surcharge)",
+                    description: "The overhead rate added to every billable client hour to absorb company overhead, management salaries, and unbillable staff time.",
+                    formula: "Indirect Cost Pool / Total Billable Hours in Month",
+                    example: "441,600 AED Pool / 1,200 Billable Hours = AED 368.00 / hr"
+                  })}
+                  className="text-slate-500 hover:text-amber-400"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <Coins className="w-4 h-4 text-amber-400" />
             </div>
             <p className="text-xl font-bold text-amber-400">
@@ -301,10 +322,70 @@ export default function AuditPage() {
                 <th className="px-4 py-3.5 bg-slate-950 text-right">Salary (AED)</th>
                 <th className="px-4 py-3.5 bg-slate-950 text-right">Total Hrs</th>
                 <th className="px-4 py-3.5 bg-slate-950 text-right">Billable</th>
-                <th className="px-4 py-3.5 bg-slate-950 text-right">Utilization</th>
-                <th className="px-4 py-3.5 bg-slate-950 text-right">Direct Rate</th>
-                <th className="px-4 py-3.5 bg-slate-950 text-right">Indirect Rate</th>
-                <th className="px-4 py-3.5 bg-slate-950 text-right text-indigo-400 font-bold">Loaded Rate</th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    Utilization
+                    <button
+                      onClick={() => setActiveInfo({
+                        title: "Employee Monthly Utilization %",
+                        description: "The percentage of this employee's working hours spent on paying client projects in this specific month.",
+                        formula: "(Billable Hours / Total Hours Logged) * 100",
+                        example: "80.0 Billable Hours / 100.0 Total Hours = 80.0% Utilization"
+                      })}
+                      className="text-slate-500 hover:text-emerald-400"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                </th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    Direct Rate
+                    <button
+                      onClick={() => setActiveInfo({
+                        title: "Direct Hourly Rate",
+                        description: "How much 1 hour of this employee's direct salary costs the company in this specific month.",
+                        formula: "Monthly Salary / Total Logged Hours in Month",
+                        example: "18,000 AED / 100 hrs = AED 180.00 / hr"
+                      })}
+                      className="text-slate-500 hover:text-slate-200"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                </th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right">
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    Indirect Rate
+                    <button
+                      onClick={() => setActiveInfo({
+                        title: "Monthly Indirect Rate",
+                        description: "The shared company overhead rate applied equally to all billable hours in this month.",
+                        formula: "Indirect Cost Pool / Total Billable Hours in Month",
+                        example: "AED 368.00 / hr added to all billable client hours"
+                      })}
+                      className="text-slate-500 hover:text-amber-400"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                </th>
+                <th className="px-4 py-3.5 bg-slate-950 text-right text-indigo-400 font-bold">
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    Loaded Rate
+                    <button
+                      onClick={() => setActiveInfo({
+                        title: "Loaded Hourly Rate",
+                        description: "The true total hourly rate used to cost client projects. Combines the employee's direct salary rate with their share of company overhead.",
+                        formula: "Direct Hourly Rate + Indirect Hourly Rate",
+                        example: "180.00 Direct + 368.00 Indirect = AED 548.00 / hr"
+                      })}
+                      className="text-slate-500 hover:text-indigo-300"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -346,6 +427,60 @@ export default function AuditPage() {
           </table>
         </div>
       </div>
+
+      {/* Info Dialog Modal */}
+      {activeInfo && (
+        <div className="fixed inset-0 z-999 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm w-screen h-screen">
+          <div className="bg-slate-900 border border-white/10 p-6 rounded-2xl max-w-md w-full shadow-2xl relative my-auto animate-in duration-200">
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">
+                <Info className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">{activeInfo.title}</h3>
+            </div>
+
+            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+              {activeInfo.description}
+            </p>
+
+            {activeInfo.formula && (
+              <div className="mb-3 p-3 rounded-xl bg-slate-950 border border-white/5">
+                <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+                  Formula
+                </span>
+                <code className="text-xs font-mono text-slate-200">
+                  {activeInfo.formula}
+                </code>
+              </div>
+            )}
+
+            {activeInfo.example && (
+              <div className="p-3 rounded-xl bg-slate-950/60 border border-white/5">
+                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">
+                  Example from Dataset
+                </span>
+                <p className="text-xs text-slate-300">
+                  {activeInfo.example}
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="mt-5 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-xl text-sm transition-colors"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

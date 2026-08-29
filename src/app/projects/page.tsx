@@ -2,7 +2,19 @@
 
 import React, { useState, useMemo } from "react";
 import { useData } from "../../context/DataContext";
-import { ChevronDown, ChevronUp, AlertCircle, TrendingUp, TrendingDown, Briefcase, Calendar, Download, Search } from "lucide-react";
+import { 
+  ChevronDown, 
+  ChevronUp, 
+  AlertCircle, 
+  TrendingUp, 
+  TrendingDown, 
+  Briefcase, 
+  Calendar, 
+  Download, 
+  Search,
+  Info,
+  X
+} from "lucide-react";
 import { CalculatedProject } from "../../types/engine";
 import { exportToCSV } from "../../utils/csvExport";
 
@@ -11,6 +23,12 @@ export default function ProjectsPage() {
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [activeInfo, setActiveInfo] = useState<{
+    title: string;
+    description: string;
+    formula?: string;
+    example?: string;
+  } | null>(null);
 
   const projectList = useMemo(() => {
     if (!calculatedData) return [];
@@ -141,15 +159,63 @@ export default function ProjectsPage() {
 
                 <div className="flex items-center gap-8 text-right">
                   <div>
-                    <div className="text-sm text-slate-400">Price</div>
+                    <div className="text-sm text-slate-400 flex items-center justify-end gap-1">
+                      <span>Price</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveInfo({
+                            title: "Contract Sold Price",
+                            description: "The fixed commercial contract value agreed with the client for this project.",
+                            formula: "Project Price from project-prices-2025.xlsx",
+                            example: "For Meridian Website = AED 560,000.00"
+                          });
+                        }}
+                        className="text-slate-500 hover:text-slate-300"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     <div className={`font-medium ${project.price === 0 ? 'text-amber-400' : 'text-white'}`}>{formatCurrency(project.price)}</div>
                   </div>
                   <div>
-                    <div className="text-sm text-slate-400">Total Cost</div>
+                    <div className="text-sm text-slate-400 flex items-center justify-end gap-1">
+                      <span>Total Cost</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveInfo({
+                            title: "Total Project Loaded Cost",
+                            description: "The total cost of all employee labor spent building this project, including base salary and company overhead share.",
+                            formula: "Sum of (Hours on Project * (Direct Rate + Indirect Rate))",
+                            example: "Sum of all developers' loaded costs across the year = AED 270,000.00"
+                          });
+                        }}
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     <div className="font-medium text-rose-400">{formatCurrency(project.totalCost)}</div>
                   </div>
                   <div>
-                    <div className="text-sm text-slate-400">Margin</div>
+                    <div className="text-sm text-slate-400 flex items-center justify-end gap-1">
+                      <span>Margin</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveInfo({
+                            title: "Project Profit Margin %",
+                            description: "The percentage of the project contract kept as net profit after deducting all loaded labor costs.",
+                            formula: "((Price - Total Cost) / Price) * 100",
+                            example: "((560,000 - 270,000) / 560,000) = 51.8% Profit Margin"
+                          });
+                        }}
+                        className="text-slate-500 hover:text-indigo-400"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     <div className={`font-bold text-lg flex items-center justify-end gap-2`}>
                       {project.price === 0 ? (
                         <span className="text-slate-500">N/A</span>
@@ -207,9 +273,54 @@ export default function ProjectsPage() {
                                 <th className="px-4 py-3 font-medium">Employee</th>
                                 <th className="px-4 py-3 font-medium">Department</th>
                                 <th className="px-4 py-3 font-medium text-right">Hours Logged</th>
-                                <th className="px-4 py-3 font-medium text-right">Allocated Cost</th>
-                                <th className="px-4 py-3 font-medium text-right">Revenue Share</th>
-                                <th className="px-4 py-3 font-medium text-right">Profitability</th>
+                                <th className="px-4 py-3 font-medium text-right">
+                                  <span className="inline-flex items-center gap-1">
+                                    Allocated Cost
+                                    <button
+                                      onClick={() => setActiveInfo({
+                                        title: "Allocated Cost",
+                                        description: "The total loaded cost the company spent on this specific employee for their hours on this project.",
+                                        formula: "Hours on Project * (Direct Rate + Indirect Rate)",
+                                        example: "If Ayesha worked 40 hours @ 548 AED loaded rate = AED 21,920.00"
+                                      })}
+                                      className="text-slate-500 hover:text-slate-300"
+                                    >
+                                      <Info className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                </th>
+                                <th className="px-4 py-3 font-medium text-right">
+                                  <span className="inline-flex items-center gap-1">
+                                    Revenue Share
+                                    <button
+                                      onClick={() => setActiveInfo({
+                                        title: "Revenue Share",
+                                        description: "The proportion of the fixed contract price assigned to this employee based on their share of project hours.",
+                                        formula: "Project Price * (Employee Hours / Total Project Hours)",
+                                        example: "560,000 AED * (240 hrs / 960 total hrs) = AED 140,000.00"
+                                      })}
+                                      className="text-slate-500 hover:text-emerald-400"
+                                    >
+                                      <Info className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                </th>
+                                <th className="px-4 py-3 font-medium text-right">
+                                  <span className="inline-flex items-center gap-1">
+                                    Profitability
+                                    <button
+                                      onClick={() => setActiveInfo({
+                                        title: "Individual Employee Profitability",
+                                        description: "Did this specific employee make the project a profit or cause a loss? Compares their revenue share to their allocated cost.",
+                                        formula: "((Revenue Share - Allocated Cost) / Revenue Share) * 100",
+                                        example: "((140,000 - 48,000) / 140,000) = +65.7% Profitability"
+                                      })}
+                                      className="text-slate-500 hover:text-indigo-400"
+                                    >
+                                      <Info className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                </th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/50">
@@ -257,6 +368,60 @@ export default function ProjectsPage() {
           );
         })}
       </div>
+
+      {/* Info Dialog Modal */}
+      {activeInfo && (
+        <div className="fixed inset-0 z-999 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm w-screen h-screen">
+          <div className="bg-slate-900 border border-white/10 p-6 rounded-2xl max-w-md w-full shadow-2xl relative my-auto">
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">
+                <Info className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">{activeInfo.title}</h3>
+            </div>
+
+            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+              {activeInfo.description}
+            </p>
+
+            {activeInfo.formula && (
+              <div className="mb-3 p-3 rounded-xl bg-slate-950 border border-white/5">
+                <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+                  Formula
+                </span>
+                <code className="text-xs font-mono text-slate-200">
+                  {activeInfo.formula}
+                </code>
+              </div>
+            )}
+
+            {activeInfo.example && (
+              <div className="p-3 rounded-xl bg-slate-950/60 border border-white/5">
+                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">
+                  Example from Dataset
+                </span>
+                <p className="text-xs text-slate-300">
+                  {activeInfo.example}
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="mt-5 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-xl text-sm transition-colors"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

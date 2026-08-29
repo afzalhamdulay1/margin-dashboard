@@ -2,7 +2,16 @@
 
 import React, { useState, useMemo } from "react";
 import { useData } from "../../context/DataContext";
-import { PieChart, Calendar, AlertCircle, Grid, Download, List } from "lucide-react";
+import { 
+  PieChart, 
+  Calendar, 
+  AlertCircle, 
+  Grid, 
+  Download, 
+  List,
+  Info,
+  X
+} from "lucide-react";
 import { exportToCSV } from "../../utils/csvExport";
 
 interface CategoryStat {
@@ -16,6 +25,12 @@ export default function CategoriesPage() {
   const { calculatedData, isDataLoaded, timesheets, settings } = useData();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   const [activeTab, setActiveTab] = useState<"summary" | "matrix">("summary");
+  const [activeInfo, setActiveInfo] = useState<{
+    title: string;
+    description: string;
+    formula?: string;
+    example?: string;
+  } | null>(null);
 
   // Summary Category Stats
   const categoryStats = useMemo(() => {
@@ -209,10 +224,70 @@ export default function CategoriesPage() {
               <thead className="text-xs text-slate-400 uppercase bg-slate-950/50 border-b border-white/5">
                 <tr>
                   <th className="px-6 py-4 font-semibold tracking-wider">Category</th>
-                  <th className="px-6 py-4 font-semibold tracking-wider text-right">Total Hours</th>
-                  <th className="px-6 py-4 font-semibold tracking-wider text-right">% of Total Time</th>
-                  <th className="px-6 py-4 font-semibold tracking-wider text-right">Loaded Cost</th>
-                  <th className="px-6 py-4 font-semibold tracking-wider text-center">Type</th>
+                  <th className="px-6 py-4 font-semibold tracking-wider text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      Total Hours
+                      <button
+                        onClick={() => setActiveInfo({
+                          title: "Category Total Hours",
+                          description: "The total number of hours logged under this specific timesheet category across the agency.",
+                          formula: "Sum of timesheet hours for this category",
+                          example: "'Projects' category has 14,024 total hours logged across 2025"
+                        })}
+                        className="text-slate-500 hover:text-slate-300"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  </th>
+                  <th className="px-6 py-4 font-semibold tracking-wider text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      % of Total Time
+                      <button
+                        onClick={() => setActiveInfo({
+                          title: "% of Total Agency Time",
+                          description: "The percentage of all agency working hours consumed by this category.",
+                          formula: "(Category Hours / Total Agency Hours) * 100",
+                          example: "(14,024 hrs / 19,815 hrs) = 70.8% of all agency effort was spent on client Projects"
+                        })}
+                        className="text-slate-500 hover:text-indigo-400"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  </th>
+                  <th className="px-6 py-4 font-semibold tracking-wider text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      Loaded Cost
+                      <button
+                        onClick={() => setActiveInfo({
+                          title: "Category Loaded Cost",
+                          description: "The total loaded salary and overhead cost spent on this activity.",
+                          formula: "Sum of (Hours * (Direct Rate + Indirect Rate))",
+                          example: "Cost of internal Meetings (FC - Meetings) = AED 125,000.00"
+                        })}
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  </th>
+                  <th className="px-6 py-4 font-semibold tracking-wider text-center">
+                    <span className="inline-flex items-center gap-1 justify-center">
+                      Type
+                      <button
+                        onClick={() => setActiveInfo({
+                          title: "Billable vs Non-Billable Type",
+                          description: "Categorizes whether this work generates client revenue (Billable) or is an internal agency fixed cost (Non-Billable).",
+                          formula: "Billable: Projects, Enhancements, Hosting. Non-Billable: FC - *, Leaves, Meetings, etc.",
+                          example: "Client work is marked in Indigo (Billable); internal operations in Amber (Non-Billable)."
+                        })}
+                        className="text-slate-500 hover:text-amber-400"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -323,6 +398,60 @@ export default function CategoriesPage() {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Info Dialog Modal */}
+      {activeInfo && (
+        <div className="fixed inset-0 z-999 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm w-screen h-screen">
+          <div className="bg-slate-900 border border-white/10 p-6 rounded-2xl max-w-md w-full shadow-2xl relative my-auto animate-in duration-200">
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">
+                <Info className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">{activeInfo.title}</h3>
+            </div>
+
+            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+              {activeInfo.description}
+            </p>
+
+            {activeInfo.formula && (
+              <div className="mb-3 p-3 rounded-xl bg-slate-950 border border-white/5">
+                <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+                  Formula
+                </span>
+                <code className="text-xs font-mono text-slate-200">
+                  {activeInfo.formula}
+                </code>
+              </div>
+            )}
+
+            {activeInfo.example && (
+              <div className="p-3 rounded-xl bg-slate-950/60 border border-white/5">
+                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">
+                  Example from Dataset
+                </span>
+                <p className="text-xs text-slate-300">
+                  {activeInfo.example}
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => setActiveInfo(null)}
+              className="mt-5 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-xl text-sm transition-colors"
+            >
+              Got it
+            </button>
           </div>
         </div>
       )}

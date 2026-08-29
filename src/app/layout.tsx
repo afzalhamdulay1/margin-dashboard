@@ -26,7 +26,7 @@ export default function RootLayout({
 
           {/* Page Content Container */}
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 relative z-10">
-            <main className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+            <main className="animate-in fade-in duration-500 ease-out">
               {children}
             </main>
           </div>
